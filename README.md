@@ -9,6 +9,18 @@ The code is written exactly as you would submit it to Kattis: read stdin, print 
 
 **Your mission:** run the samples, look at the verdicts, and try your own inputs. Does the code hold up? If not — find out why and fix it.
 
+## How to start
+
+1. Clone the repo:
+   ```
+   git clone https://github.com/jelenadjuric01/icpc-swerc-2026.git
+   ```
+2. In a recent **IntelliJ IDEA**, choose **File → Open…** and select the cloned folder. Click **Trust Project** when asked.
+3. If you see *"Project JDK is not defined"*, click **Setup SDK** and pick (or download) any **JDK 21**.
+   The first open needs internet once, to download the Kotlin standard library.
+4. Open the **Run ▸** dropdown (top right): all the configurations below are already there.
+   Start with **1. Last Christmas — samples + custom** and press ▶.
+
 ## Run it (Run ▸ dropdown, top right in IntelliJ)
 
 | Configuration | What it does |
