@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Christmas — what your code does</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1e1f22; --muted: #6c707e; --border: #dfe1e5; --card: #f7f8fa;
+    --accent: #3574f0; --accent-fg: #ffffff; --ok: #208a3c; --bad: #db3b4b;
+    --c1: #3574f0; --c2: #e08855; --c3: #5fb865; --c4: #b76fe0; --c5: #e05a8a; --c6: #2fa7a7; --c7: #c9a227; --c8: #8a6fe0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1f22; --fg: #dfe1e5; --muted: #8c909a; --border: #393b40; --card: #2b2d30;
+      --accent: #548af7; --accent-fg: #ffffff; --ok: #5fb865; --bad: #f75464;
+      --c1: #548af7; --c2: #e5a06e; --c3: #6cc070; --c4: #c58cec; --c5: #ef7aa3; --c6: #46bcbc; --c7: #d9b440; --c8: #a08cf0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 24px 32px; background: var(--bg); color: var(--fg);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0; }
+  h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 2px 0 14px; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  code { font: 13px ui-monospace, Menlo, monospace; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: stretch; margin-bottom: 16px; }
+  @media (max-width: 640px) { .verdict { grid-template-columns: 1fr; } }
+  .tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: var(--card); }
+  .tile .label { color: var(--muted); font-size: 12px; }
+  .tile .value { font-size: 20px; font-weight: 600; }
+  .tile .value.none { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .tile.result { display: flex; align-items: center; font-weight: 600; }
+  .tile.result.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+  .tile.result.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+  .tile.result.unknown { color: var(--muted); font-weight: 400; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 10px; }
+  .controls .label { color: var(--muted); margin-right: 6px; }
+  button { font: inherit; padding: 3px 10px; font-size: 13px; border-radius: 5px; border: 1px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  [role=tab][aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .table-responsive { overflow-x: auto; }
+  table.counts { border-collapse: collapse; font-size: 13px; }
+  table.counts th, table.counts td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--border); }
+  table.counts th { color: var(--muted); font-weight: 400; background: var(--card); }
+  table.counts th:first-child, table.counts td:first-child { text-align: left; }
+  table.counts .current { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+  table.counts td.zero { color: var(--muted); opacity: .5; }
+  table.counts tr.printed td:first-child::after { content: "← your program"; color: var(--accent); font-size: 11px; margin-left: 8px; }
+  .chip { display: inline-block; padding: 0 8px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: default; white-space: nowrap; }
+  table.grid { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+  table.grid th { color: var(--muted); font-weight: 400; padding: 2px 4px; text-align: center; }
+  table.grid th.current { color: var(--accent); font-weight: 600; }
+  table.grid td { padding: 3px 6px; border-radius: 4px; text-align: center; white-space: nowrap; border: 1px solid transparent; }
+  table.grid td.col { border-color: var(--accent); }
+  table.grid td.dim { opacity: .3; }
+  .rules { color: var(--muted); }
+  .rules li { margin: 2px 0; }
+  kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid var(--border); border-radius: 3px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Last Christmas — what your code does on <span id="case"></span></h1>
+  <p class="sub">Re-run the <em>Visualize</em> configuration after changing the code to see the new output.
+     Use the table to apply the rule yourself — does your program agree?</p>
+
+  <div class="verdict">
+    <div class="tile"><div class="label">Your program printed</div><div class="value" id="output"></div></div>
+    <div class="tile"><div class="label" id="expectedLabel">Expected answer</div><div class="value" id="expected"></div></div>
+    <div class="tile result" id="result"></div>
+  </div>
+
+  <div class="card">
+    <h2>How often each artist appears</h2>
+    <div class="controls" role="tablist" id="tabs" aria-label="Column to highlight">
+      <span class="label">Highlight:</span>
+    </div>
+    <div class="table-responsive"><table class="counts tabular-nums" id="counts"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>The top-10 lists</h2>
+    <p class="sub" style="margin-top:-4px">Hover an artist in the table to find all their entries.</p>
+    <div class="table-responsive"><table class="grid" id="grid"></table></div>
+  </div>
+
+  <div class="card rules">
+    <h2 style="color:var(--fg)">The rule</h2>
+    <ol>
+      <li>The artist with the most appearances over all lists wins.</li>
+      <li>If several artists tie, compare how many <strong>number 1</strong> hits they have; then number 2, … up to number 10.</li>
+      <li>If they are still tied after position 10, the answer is <code>tie</code>.</li>
+    </ol>
+    <p>Keys: <kbd>←</kbd> <kbd>→</kbd> move the highlighted column.</p>
+  </div>
+</main>
+<script>
+const data = /*DATA*/null;
+
+const $ = id => document.getElementById(id);
+const COLUMNS = ["Total", ...Array.from({ length: 10 }, (_, p) => `#${p + 1}`)];
+let column = 0; // 0 = total, 1..10 = position
+
+const colorOf = artist => {
+  const i = data.counts.findIndex(row => row[0] === artist);
+  return i >= 0 && i < 8 ? `var(--c${i + 1})` : "var(--muted)";
+};
+const chip = artist => {
+  const c = colorOf(artist);
+  return `<span class="chip" data-artist="${escapeHtml(artist)}" style="background:color-mix(in srgb, ${c} 22%, transparent);color:${c}">${escapeHtml(artist)}</span>`;
+};
+
+$("case").textContent = data.case;
+renderVerdict();
+buildTabs();
+buildCounts();
+buildGrid();
+select(0);
+
+function renderVerdict() {
+  $("output").textContent = data.error ? "crashed" : (data.output === "" ? "(nothing)" : data.output);
+  const expected = $("expected");
+  if (data.expected == null) {
+    $("expectedLabel").textContent = "Expected answer";
+    expected.textContent = "No .ans file for this input — work it out from the table";
+    expected.className = "value none";
+  } else {
+    $("expectedLabel").textContent = `Expected answer (from ${data.case.replace(/\.in$/, ".ans")})`;
+    expected.textContent = data.expected;
+  }
+  const res = $("result");
+  if (data.error) {
+    res.className = "tile result bad";
+    res.textContent = `✗ ${data.error}`;
+  } else if (data.match == null) {
+    res.className = "tile result unknown";
+    res.textContent = "No verdict";
+  } else {
+    res.className = `tile result ${data.match ? "ok" : "bad"}`;
+    res.textContent = data.match ? "✓ Match" : "✗ Different";
+  }
+}
+
+function buildTabs() {
+  COLUMNS.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.setAttribute("role", "tab");
+    b.textContent = label;
+    b.addEventListener("click", () => select(i));
+    $("tabs").appendChild(b);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); select(column + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); select(column - 1); }
+  });
+}
+
+function buildCounts() {
+  const head = `<tr><th>artist</th>${COLUMNS.map((c, i) => `<th data-col="${i}">${c}</th>`).join("")}</tr>`;
+  const body = data.counts.map(([artist, total, hits]) => {
+    const cells = [total, ...hits].map((v, i) => `<td data-col="${i}" class="${v === 0 ? "zero" : ""}">${v}</td>`).join("");
+    const printed = !data.error && data.output === artist ? "printed" : "";
+    return `<tr class="${printed}"><td>${chip(artist)}</td>${cells}</tr>`;
+  }).join("");
+  $("counts").innerHTML = head + body;
+  $("counts").querySelectorAll(".chip").forEach(el => {
+    el.addEventListener("mouseenter", () => highlightArtist(el.dataset.artist));
+    el.addEventListener("mouseleave", () => highlightArtist(null));
+  });
+}
+
+function buildGrid() {
+  const head = `<tr><th>list</th>${Array.from({ length: 10 }, (_, p) => `<th data-col="${p + 1}">#${p + 1}</th>`).join("")}</tr>`;
+  const body = data.lists.map((list, row) =>
+    `<tr><th>${row + 1}</th>${list.map((artist, p) => {
+      const c = colorOf(artist);
+      return `<td data-artist="${escapeHtml(artist)}" data-col="${p + 1}" style="background:color-mix(in srgb, ${c} 18%, transparent)">${escapeHtml(artist)}</td>`;
+    }).join("")}</tr>`).join("");
+  $("grid").innerHTML = head + body;
+}
+
+function select(i) {
+  column = Math.max(0, Math.min(COLUMNS.length - 1, i));
+  [...$("tabs").querySelectorAll("[role=tab]")].forEach((b, k) => b.setAttribute("aria-selected", String(k === column)));
+  $("counts").querySelectorAll("[data-col]").forEach(el => el.classList.toggle("current", Number(el.dataset.col) === column));
+  $("grid").querySelectorAll("td").forEach(td => td.classList.toggle("col", column > 0 && Number(td.dataset.col) === column));
+  $("grid").querySelectorAll("th[data-col]").forEach(th => th.classList.toggle("current", Number(th.dataset.col) === column));
+}
+
+function highlightArtist(artist) {
+  $("grid").querySelectorAll("td").forEach(td => td.classList.toggle("dim", artist !== null && td.dataset.artist !== artist));
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+</script>
+</body>
+</html>

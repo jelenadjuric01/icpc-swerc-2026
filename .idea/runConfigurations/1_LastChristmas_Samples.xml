@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="1. Last Christmas — samples + custom" type="JetRunConfigurationType" nameIsGenerated="false">
+    <option name="MAIN_CLASS_NAME" value="RunSamplesKt" />
+    <module name="ICPC Swerc" />
+    <option name="PROGRAM_PARAMETERS" value="lastchristmas" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

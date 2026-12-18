@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Visualize LC sample 3" type="JetRunConfigurationType" folderName="Visualize" nameIsGenerated="false">
+    <option name="MAIN_CLASS_NAME" value="visualize.VisualizeKt" />
+    <module name="ICPC Swerc" />
+    <option name="PROGRAM_PARAMETERS" value="lastchristmas 3" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
